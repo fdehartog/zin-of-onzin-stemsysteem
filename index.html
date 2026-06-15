@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zin of Onzin? — Klassikaal stemsysteem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0F1335; --bg-soft: #181D45; --surface: #20264F; --surface-alt: #2A3060;
+  --surface-deep: #0A0E2A; --ink: #FFFFFF; --ink-soft: #C5C9E8; --ink-muted: #8B91B8;
+  --line: #2F3565; --line-soft: #252A55;
+  --accent: #FFB347; --accent-dark: #FF9F1C; --accent-warm: #FFD166;
+  --accent-blue: #4A9EFF; --accent-pink: #FF6B8A; --accent-green: #6BCF7F; --accent-purple: #B594F7;
+  --true: #6BCF7F; --false: #FF6B8A; --doubt: #FFB347;
+  --shadow-sm: 0 2px 6px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.05);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.05);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px; min-height:100vh; }
+button { font-family:'Nunito',sans-serif; cursor:pointer; }
+input, textarea, select { font-family:'Nunito',sans-serif; font-size:15px; color:var(--ink); background:var(--surface-deep); border:1px solid var(--line); border-radius:12px; padding:11px 14px; width:100%; outline:none; }
+input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+textarea { resize:vertical; min-height:70px; line-height:1.5; }
+a { color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.topbar { display:flex; align-items:center; gap:14px; padding:14px 20px; background:var(--surface-deep); position:sticky; top:0; z-index:50; }
+.logo { font-size:18px; font-weight:800; letter-spacing:-0.01em; cursor:pointer; user-select:none; }
+.logo span { color:var(--accent); font-family:'Fraunces',serif; font-style:italic; font-weight:400; }
+.logo .bel { margin-right:6px; }
+.topbar-spacer { flex:1; }
+.topbar-link { background:transparent; border:1px solid rgba(255,255,255,0.15); color:var(--ink-soft); padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:700; }
+.topbar-link:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.topbar-link.active { background:var(--accent); border-color:var(--accent); color:#1A1233; }
+
+.wrap { max-width:560px; margin:0 auto; padding:28px 18px 60px; }
+.wrap-breed { max-width:1080px; margin:0 auto; padding:28px 24px 60px; }
+
+.kaart { background:var(--bg-soft); border-radius:24px; padding:24px; box-shadow:var(--shadow-md); }
+.kaart + .kaart { margin-top:16px; }
+h1.titel { font-family:'Fraunces',serif; font-weight:600; font-size:30px; line-height:1.2; letter-spacing:-0.01em; margin-bottom:8px; }
+.sub { color:var(--ink-muted); font-size:14.5px; margin-bottom:20px; }
+.veld { margin-bottom:14px; }
+.veld label { display:block; font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:6px; }
+.hint { font-size:12.5px; color:var(--ink-muted); margin-top:5px; }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:999px; font-weight:800; font-size:15.5px; padding:13px 24px; transition:transform .12s ease, box-shadow .12s ease; }
+.btn:active { transform:scale(0.98); }
+.btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#1A1233; box-shadow:var(--shadow-sm); }
+.btn-primary:hover { box-shadow:var(--shadow-md); }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
+.btn-ghost { background:var(--surface); color:var(--ink-soft); border:1px solid var(--line); }
+.btn-ghost:hover { background:var(--surface-alt); color:#fff; }
+.btn-danger { background:transparent; color:var(--accent-pink); border:1px solid var(--line); }
+.btn-blok { width:100%; }
+.btn-klein { font-size:13px; padding:8px 16px; }
+.btn-rij { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+.pill { display:inline-flex; align-items:center; gap:6px; padding:5px 13px 5px 9px; border-radius:999px; font-size:13px; font-weight:800; color:#fff; box-shadow:var(--shadow-sm); }
+.pill .pe { font-size:14px; }
+
+.melding { padding:12px 16px; border-radius:14px; font-size:14px; font-weight:600; margin-bottom:14px; }
+.melding.fout { background:rgba(255,107,138,0.12); color:#FFB3C4; border:1px solid rgba(255,107,138,0.3); }
+.melding.ok { background:rgba(107,207,127,0.12); color:#A8E6B5; border:1px solid rgba(107,207,127,0.3); }
+
+/* ── Inhoud-weergave (gedeeld bord + device) ── */
+.inhoud { background:var(--surface); border-radius:22px; padding:26px; box-shadow:var(--shadow-sm); }
+.inhoud.groot { padding:44px 48px; border-radius:28px; }
+.inhoud-quote { font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:21px; line-height:1.4; }
+.inhoud.groot .inhoud-quote { font-size:34px; }
+.inhoud-tekst { font-size:18px; line-height:1.55; font-weight:600; }
+.inhoud.groot .inhoud-tekst { font-size:27px; }
+.inhoud-context { margin-top:12px; color:var(--ink-muted); font-size:14px; }
+.inhoud.groot .inhoud-context { font-size:17px; }
+.afzender-kaart { display:flex; align-items:center; gap:14px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line-soft); }
+.avatar { width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,var(--accent),var(--accent-dark)); color:#1A1233; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:21px; flex-shrink:0; overflow:hidden; }
+.inhoud.groot .avatar { width:76px; height:76px; border-radius:22px; font-size:30px; }
+.avatar img { width:100%; height:100%; object-fit:cover; }
+.afzender-naam { font-weight:800; font-size:16px; }
+.inhoud.groot .afzender-naam { font-size:23px; }
+.afzender-omschrijving { color:var(--ink-muted); font-size:13.5px; }
+.inhoud.groot .afzender-omschrijving { font-size:16.5px; }
+.type-label { display:inline-block; margin-top:5px; font-size:11px; font-weight:800; letter-spacing:0.07em; text-transform:uppercase; color:var(--accent-warm); background:rgba(255,179,71,0.12); padding:3px 10px; border-radius:999px; }
+.inhoud-media { margin-top:16px; border-radius:16px; overflow:hidden; background:var(--surface-deep); }
+.inhoud-media img, .inhoud-media video { width:100%; display:block; max-height:46vh; object-fit:contain; }
+.inhoud-media iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
+.uitleg-titel { font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin-bottom:10px; }
+.inhoud.groot .uitleg-titel { font-size:38px; }
+
+/* ── Bord (digibord) ── */
+.bord { max-width:1180px; margin:0 auto; padding:34px 40px 70px; }
+.bord-kop { display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap; }
+.bord-stap-label { font-size:13px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-muted); }
+.progress-pills { display:flex; gap:5px; flex:1; min-width:160px; }
+.progress-pill { flex:1; height:6px; border-radius:99px; background:var(--line); }
+.progress-pill.done { background:var(--ink-soft); }
+.progress-pill.active { background:var(--accent); }
+.sessiecode-badge { font-weight:900; font-size:15px; letter-spacing:0.08em; background:var(--surface); border:1px solid var(--line); padding:7px 16px; border-radius:999px; color:var(--accent-warm); }
+.code-reus { font-size:clamp(64px,13vw,150px); font-weight:900; letter-spacing:0.06em; text-align:center; color:var(--accent); line-height:1.05; margin:18px 0 6px; text-shadow:0 8px 40px rgba(255,179,71,0.25); }
+.code-uitleg { text-align:center; color:var(--ink-soft); font-size:clamp(16px,2.2vw,23px); margin-bottom:30px; }
+.code-uitleg b { color:#fff; }
+.chips { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+.chip { background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:8px 17px; font-weight:800; font-size:15px; color:var(--ink-soft); animation:popIn .3s ease; }
+.chip.heeft-gestemd { border-color:var(--accent-green); color:var(--accent-green); }
+.chip.heeft-gestemd::after { content:" ✓"; }
+@keyframes popIn { from { transform:scale(0.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+.overzicht-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; margin-top:22px; }
+.ov-kaart { background:var(--bg-soft); border:1px solid var(--line-soft); border-radius:20px; padding:18px; cursor:pointer; transition:transform .12s ease, border-color .12s ease; text-align:left; color:var(--ink); }
+.ov-kaart:hover { transform:translateY(-2px); border-color:var(--accent); }
+.ov-kaart.gedaan { opacity:0.55; }
+.ov-nr { font-size:11px; font-weight:800; letter-spacing:0.08em; color:var(--ink-muted); text-transform:uppercase; margin-bottom:7px; }
+.ov-naam { font-weight:800; font-size:16px; line-height:1.3; margin-bottom:9px; }
+.ov-meta { font-size:12px; color:var(--ink-muted); font-weight:700; }
+
+.bord-status { display:flex; align-items:center; gap:14px; margin:22px 0; flex-wrap:wrap; }
+.stem-teller { font-size:19px; font-weight:900; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:9px 20px; }
+.stem-teller b { color:var(--accent); font-size:23px; }
+
+.reveal-bars { display:flex; flex-direction:column; gap:11px; margin-top:14px; }
+.bar-rij { display:flex; align-items:center; gap:14px; }
+.bar-label { width:230px; font-size:15.5px; font-weight:700; color:var(--ink-soft); text-align:right; flex-shrink:0; line-height:1.25; }
+.bar-track { flex:1; height:34px; background:var(--surface-deep); border-radius:10px; overflow:hidden; position:relative; }
+.bar-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent-dark)); min-width:3px; transition:width .7s cubic-bezier(.2,.8,.2,1); }
+.bar-pct { width:64px; font-weight:900; font-size:17px; font-feature-settings:"tnum"; }
+.bar-sectie { background:var(--bg-soft); border-radius:22px; padding:24px 28px; margin-top:18px; box-shadow:var(--shadow-sm); }
+.bar-sectie h3 { font-size:17px; font-weight:800; margin-bottom:6px; }
+.bar-sectie .bs-sub { font-size:12.5px; color:var(--ink-muted); margin-bottom:8px; }
+
+.oordeel-badge { display:inline-flex; align-items:center; gap:10px; font-weight:900; font-size:clamp(26px,4vw,44px); padding:14px 34px; border-radius:22px; letter-spacing:0.02em; animation:popIn .4s ease; }
+.oordeel-badge.zin { background:rgba(107,207,127,0.15); color:var(--true); border:2px solid var(--true); }
+.oordeel-badge.onzin { background:rgba(255,107,138,0.15); color:var(--false); border:2px solid var(--false); }
+.oordeel-badge.nvt { background:rgba(255,179,71,0.12); color:var(--doubt); border:2px solid var(--doubt); }
+.onthulling { background:var(--bg-soft); border-radius:24px; padding:30px 34px; margin-top:18px; box-shadow:var(--shadow-md); animation:revealFade .5s ease; }
+@keyframes revealFade { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.onthulling .toelichting { font-size:clamp(16px,2vw,21px); line-height:1.6; color:var(--ink-soft); margin-top:16px; }
+.onthulling .pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+
+/* ── Stem-view (device) ── */
+.stem-kop { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.stem-leerling { font-size:11.5px; font-weight:800; background:var(--surface); padding:5px 13px; border-radius:999px; border:1px solid var(--line); color:var(--ink-soft); }
+.stap-blok { background:var(--bg-soft); border-radius:20px; padding:18px; margin-top:14px; box-shadow:var(--shadow-sm); transition:opacity .25s ease; }
+.stap-blok.locked { opacity:0.35; pointer-events:none; }
+.stap-vraag { font-weight:800; font-size:17.5px; line-height:1.3; margin-bottom:13px; }
+.stap-nr { font-size:11px; font-weight:800; letter-spacing:0.07em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:7px; }
+.opties { display:flex; flex-direction:column; gap:9px; }
+.optie { display:flex; align-items:center; gap:11px; text-align:left; background:var(--surface); border:2px solid var(--line); border-radius:15px; padding:12px 15px; font-size:15px; font-weight:700; color:var(--ink-soft); transition:all .12s ease; }
+.optie:hover { border-color:var(--ink-muted); }
+.optie.gekozen { border-color:var(--accent); background:rgba(255,179,71,0.13); color:#fff; }
+.optie .oe { font-size:21px; width:28px; text-align:center; flex-shrink:0; }
+.optie .schaal-nr { width:26px; height:26px; border-radius:8px; background:var(--surface-deep); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:900; color:var(--ink-muted); flex-shrink:0; }
+.optie.gekozen .schaal-nr { background:var(--accent); color:#1A1233; }
+.wacht-scherm { text-align:center; padding:60px 20px; }
+.wacht-icoon { font-size:54px; margin-bottom:16px; animation:zweef 2.6s ease-in-out infinite; }
+@keyframes zweef { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+.wacht-titel { font-family:'Fraunces',serif; font-size:25px; font-weight:600; margin-bottom:8px; }
+.wacht-sub { color:var(--ink-muted); font-size:15px; }
+
+/* ── Editor ── */
+.tabs { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+.tab { background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:800; }
+.tab.active { background:var(--accent); border-color:var(--accent); color:#1A1233; }
+.lijst-rij { display:flex; align-items:center; gap:12px; background:var(--bg-soft); border:1px solid var(--line-soft); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+.lijst-rij .lr-main { flex:1; min-width:0; }
+.lijst-rij .lr-naam { font-weight:800; font-size:15.5px; }
+.lijst-rij .lr-meta { font-size:12.5px; color:var(--ink-muted); margin-top:2px; }
+.icoon-btn { background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); width:34px; height:34px; border-radius:10px; font-size:15px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; }
+.icoon-btn:hover { color:#fff; border-color:var(--ink-muted); }
+.icoon-btn.rood:hover { color:var(--accent-pink); border-color:var(--accent-pink); }
+.stap-editor { background:var(--surface-deep); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; }
+.optie-rij { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+.optie-rij input.emoji-in { width:58px; text-align:center; padding:9px 6px; flex-shrink:0; }
+.optie-rij label.excl { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--ink-muted); white-space:nowrap; flex-shrink:0; }
+.checkrij { display:flex; flex-wrap:wrap; gap:8px; }
+.checkrij label { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:13px; font-weight:700; cursor:pointer; }
+.checkrij label.aan { border-color:var(--accent); background:rgba(255,179,71,0.13); }
+.checkrij input { width:auto; }
+.sectie-titel { font-size:13px; font-weight:800; letter-spacing:0.07em; text-transform:uppercase; color:var(--ink-muted); margin:22px 0 10px; }
+.twee-kolommen { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+@media (max-width: 760px) {
+  .bord { padding:22px 16px 60px; }
+  .inhoud.groot { padding:26px 22px; }
+  .inhoud.groot .inhoud-quote { font-size:23px; }
+  .inhoud.groot .inhoud-tekst { font-size:19px; }
+  .bar-label { width:110px; font-size:12.5px; }
+  .twee-kolommen { grid-template-columns:1fr; }
+  .code-reus { letter-spacing:0.03em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation:none !important; transition:none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ════════════════════════════════════════════════════════════
+   ZIN OF ONZIN? — Klassikaal stemsysteem v1
+   Eén bestand. Routes: #/ (leerling) · #bord · #editor · #instellingen
+   ──────────────────────────────────────────────────────────────
+   CONFIG: vul hieronder in, of laat leeg en gebruik #instellingen
+   (wordt dan in localStorage van het apparaat bewaard).
+   ════════════════════════════════════════════════════════════ */
+const SUPABASE_URL = "";        // bijv. https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "";   // de anon/public key
+
+const LSKEY = "zoo-stem-config-v1";
+let sb = null;
+let ALARMBELLEN = [];
+
+function getCfg(){
+  if (SUPABASE_URL && SUPABASE_ANON_KEY) return { url: SUPABASE_URL, key: SUPABASE_ANON_KEY };
+  try { return JSON.parse(localStorage.getItem(LSKEY)) || null; } catch(e){ return null; }
+}
+function initClient(){
+  const c = getCfg();
+  if (!c || !c.url || !c.key) return false;
+  if (!sb) sb = window.supabase.createClient(c.url, c.key);
+  return true;
+}
+async function laadAlarmbellen(){
+  if (ALARMBELLEN.length) return;
+  const { data } = await sb.from('alarmbellen').select('*').order('volgorde');
+  ALARMBELLEN = data || [];
+}
+function bel(id){ return ALARMBELLEN.find(b => b.id === id); }
+
+/* ── Helpers ── */
+const $ = sel => document.querySelector(sel);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function el(html){ const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function nieuweCode(){
+  const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = ''; for (let i=0;i<3;i++) s += ch[Math.floor(Math.random()*ch.length)];
+  return 'ZOO-' + s;
+}
+function pillHTML(belId){
+  const b = bel(belId);
+  if (!b) return '';
+  return `<span class="pill" style="background:${esc(b.grad || b.kleur || '#555')}"><span class="pe">${esc(b.emoji||'')}</span>${esc(b.naam)}</span>`;
+}
+function topbarHTML(actief){
+  const tabs = [['','Meedoen'],['bord','Digibord'],['editor','Editor'],['instellingen','Instellingen']];
+  return `<div class="topbar">
+    <div class="logo" onclick="location.hash=''"><span class="bel">🔔</span>Zin <span>of</span> Onzin?</div>
+    <div class="topbar-spacer"></div>
+    ${tabs.map(([h,n]) => `<button class="topbar-link ${actief===h?'active':''}" onclick="location.hash='${h}'">${n}</button>`).join('')}
+  </div>`;
+}
+function meld(houder, type, tekst){
+  const m = houder.querySelector('.melding');
+  if (m) m.remove();
+  houder.prepend(el(`<div class="melding ${type}">${esc(tekst)}</div>`));
+}
+
+/* ── Inhoud-weergave (gedeeld: bord groot, device compact) ── */
+function mediaHTML(url){
+  if (!url) return '';
+  const u = url.trim();
+  let yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `<div class="inhoud-media"><iframe src="https://www.youtube.com/embed/${esc(yt[1])}" allowfullscreen></iframe></div>`;
+  let vm = u.match(/vimeo\.com\/(\d+)/);
+  if (vm) return `<div class="inhoud-media"><iframe src="https://player.vimeo.com/video/${esc(vm[1])}" allowfullscreen></iframe></div>`;
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return `<div class="inhoud-media"><video src="${esc(u)}" controls playsinline></video></div>`;
+  return `<div class="inhoud-media"><img src="${esc(u)}" alt=""></div>`;
+}
+function avatarHTML(naam, foto){
+  if (foto) return `<div class="avatar"><img src="${esc(foto)}" alt=""></div>`;
+  return `<div class="avatar">${esc((naam||'?').trim().charAt(0).toUpperCase())}</div>`;
+}
+function afzenderKaartHTML(d){
+  return `<div class="afzender-kaart">
+    ${avatarHTML(d.naam || d.afzender_naam, d.foto)}
+    <div>
+      <div class="afzender-naam">${esc(d.naam || d.afzender_naam || '')}</div>
+      <div class="afzender-omschrijving">${esc(d.omschrijving || d.afzender_omschrijving || '')}</div>
+      ${d.type_label ? `<span class="type-label">${esc(d.type_label)}</span>` : ''}
+    </div>
+  </div>`;
+}
+function inhoudHTML(onderdeel, groot){
+  const t = onderdeel.inhoudstype, d = onderdeel.inhoud || {};
+  const k = `inhoud ${groot ? 'groot' : ''}`;
+  if (t === 'afzender') return `<div class="${k}">
+      ${d.uitspraak ? `<div class="inhoud-quote">“${esc(d.uitspraak)}”</div>` : ''}
+      ${afzenderKaartHTML(d)}
+      ${d.context ? `<div class="inhoud-context">${esc(d.context)}</div>` : ''}
+      ${mediaHTML(d.afbeelding)}
+    </div>`;
+  if (t === 'uitspraak') return `<div class="${k}">
+      <div class="inhoud-quote">“${esc(d.quote||'')}”</div>
+      ${(d.afzender_naam || d.afzender_omschrijving) ? afzenderKaartHTML(d) : ''}
+      ${d.context ? `<div class="inhoud-context">${esc(d.context)}</div>` : ''}
+      ${mediaHTML(d.afbeelding)}
+    </div>`;
+  if (t === 'situatie') return `<div class="${k}">
+      <div class="inhoud-tekst">${esc(d.tekst||'')}</div>
+      ${mediaHTML(d.afbeelding)}
+    </div>`;
+  if (t === 'beeld') return `<div class="${k}">
+      ${d.claim ? `<div class="inhoud-quote">${esc(d.claim)}</div>` : ''}
+      ${mediaHTML(d.url) || '<div class="inhoud-context">— nog geen beeld toegevoegd —</div>'}
+      ${d.omschrijving ? `<div class="inhoud-context">${esc(d.omschrijving)}</div>` : ''}
+    </div>`;
+  if (t === 'video') return `<div class="${k}">
+      ${d.titel ? `<div class="uitleg-titel">${esc(d.titel)}</div>` : ''}
+      ${mediaHTML(d.url) || `<div class="inhoud-context">${esc(d.omschrijving || 'Nog geen video-URL ingesteld.')}</div>`}
+    </div>`;
+  /* uitleg */
+  return `<div class="${k}">
+      ${d.titel ? `<div class="uitleg-titel">${esc(d.titel)}</div>` : ''}
+      ${d.tekst ? `<div class="inhoud-tekst" style="font-weight:500">${esc(d.tekst)}</div>` : ''}
+      ${mediaHTML(d.afbeelding)}
+    </div>`;
+}
+function stappenVan(o){ return ((o.stem_config||{}).stappen)||[]; }
+function stemtypeLabel(o){
+  const s = stappenVan(o);
+  if (!s.length) return 'Tonen';
+  return s.map(x => ({schaal:'Schaal',keuze:'Keuze',multi:'Multi-select',alarmbellen:'Alarmbellen',zekerheid:'Zekerheid'}[x.type]||x.type)).join(' + ');
+}
+
+/* ── Router ── */
+window.addEventListener('hashchange', render);
+window.addEventListener('load', render);
+async function render(){
+  const app = $('#app');
+  const route = location.hash.replace('#','').split('?')[0];
+  if (!initClient() && route !== 'instellingen'){
+    app.innerHTML = topbarHTML('instellingen') + `<div class="wrap">
+      <div class="kaart">
+        <h1 class="titel">Eerst even koppelen</h1>
+        <p class="sub">Deze app heeft een Supabase-adres en sleutel nodig. Vul ze één keer in bij Instellingen — daarna onthoudt dit apparaat ze.</p>
+        <button class="btn btn-primary btn-blok" onclick="location.hash='instellingen'">Naar instellingen</button>
+      </div></div>`;
+    return;
+  }
+  if (route === 'instellingen') return renderInstellingen(app);
+  await laadAlarmbellen();
+  if (route === 'bord') return renderBord(app);
+  if (route === 'editor') return renderEditor(app);
+  return renderLeerlingStart(app);
+}
+
+/* ── Instellingen ── */
+function renderInstellingen(app){
+  const c = getCfg() || {url:'',key:''};
+  app.innerHTML = topbarHTML('instellingen') + `<div class="wrap">
+    <div class="kaart" id="instKaart">
+      <h1 class="titel">Instellingen</h1>
+      <p class="sub">Plak hier de gegevens uit Supabase → Project Settings → API. Ze worden alleen op dit apparaat bewaard.</p>
+      <div class="veld"><label>Supabase URL</label><input id="instUrl" placeholder="https://xxxx.supabase.co" value="${esc(c.url)}"></div>
+      <div class="veld"><label>Anon / public key</label><input id="instKey" placeholder="eyJ..." value="${esc(c.key)}"></div>
+      <button class="btn btn-primary btn-blok" onclick="bewaarInstellingen()">Bewaren</button>
+      <p class="hint" style="margin-top:12px">Tip: draai eerst <b>zinofonzin-stemsysteem-schema-v1.sql</b> in de Supabase SQL-editor (bovenop het bestaande schema).</p>
+    </div></div>`;
+}
+function bewaarInstellingen(){
+  const url = $('#instUrl').value.trim(), key = $('#instKey').value.trim();
+  if (!url || !key) return meld($('#instKaart'), 'fout', 'Vul beide velden in.');
+  localStorage.setItem(LSKEY, JSON.stringify({url,key}));
+  sb = null; initClient();
+  meld($('#instKaart'), 'ok', 'Bewaard! Je kunt nu meedoen, het digibord starten of de editor openen.');
+}
+
+/* ════════════════════════ LEERLING ════════════════════════ */
+const L = { sessie:null, nickname:'', onderdeel:null, antwoorden:{}, gestemd:false, kanaal:null, poll:null };
+
+function renderLeerlingStart(app){
+  const vorige = JSON.parse(sessionStorage.getItem('zoo-leerling') || 'null');
+  app.innerHTML = topbarHTML('') + `<div class="wrap">
+    <div class="kaart" id="joinKaart">
+      <h1 class="titel">Doe mee met de les</h1>
+      <p class="sub">Vul de code van het digibord in en kies een nickname.</p>
+      <div class="veld"><label>Sessiecode</label>
+        <input id="joinCode" placeholder="ZOO-XXX" autocapitalize="characters" autocomplete="off" style="font-size:22px;font-weight:900;letter-spacing:0.12em;text-align:center" value="${esc(vorige?.code||'')}"></div>
+      <div class="veld"><label>Jouw nickname</label>
+        <input id="joinNick" placeholder="bijv. PixelPanda" maxlength="20" autocomplete="off" value="${esc(vorige?.nick||'')}"></div>
+      <button class="btn btn-primary btn-blok" onclick="doeMee()">Meedoen →</button>
+    </div></div>`;
+  $('#joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+}
+async function doeMee(){
+  const kaart = $('#joinKaart');
+  let code = $('#joinCode').value.trim().toUpperCase().replace(/\s/g,'');
+  if (code && !code.startsWith('ZOO-')) code = 'ZOO-' + code.replace(/^ZOO-?/,'');
+  const nick = $('#joinNick').value.trim();
+  if (!code || !nick) return meld(kaart, 'fout', 'Vul de code én een nickname in.');
+  const { data: sessie, error } = await sb.from('sessies').select('*').eq('code', code).eq('actief', true).maybeSingle();
+  if (error || !sessie) return meld(kaart, 'fout', 'Geen actieve sessie gevonden met deze code. Check het bord!');
+  const { error: e2 } = await sb.from('deelnemers').upsert({ sessie_id: sessie.id, nickname: nick }, { onConflict: 'sessie_id,nickname' });
+  if (e2) return meld(kaart, 'fout', 'Meedoen lukte niet: ' + e2.message);
+  sessionStorage.setItem('zoo-leerling', JSON.stringify({code, nick}));
+  L.sessie = sessie; L.nickname = nick;
+  abonneerLeerling();
+  await leerlingSync();
+}
+function abonneerLeerling(){
+  if (L.kanaal) sb.removeChannel(L.kanaal);
+  L.kanaal = sb.channel('leerling-' + L.sessie.id)
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'sessies', filter:'id=eq.'+L.sessie.id },
+      payload => { L.sessie = payload.new; leerlingSync(); })
+    .subscribe();
+  clearInterval(L.poll);
+  L.poll = setInterval(async () => {       // vangnet voor school-wifi
+    const { data } = await sb.from('sessies').select('*').eq('id', L.sessie.id).maybeSingle();
+    if (data && (data.fase !== L.sessie.fase || data.actief_lesonderdeel_id !== L.sessie.actief_lesonderdeel_id)){
+      L.sessie = data; leerlingSync();
+    }
+  }, 4000);
+}
+async function leerlingSync(){
+  const s = L.sessie;
+  const oId = s.actief_lesonderdeel_id;
+  if (oId && (!L.onderdeel || L.onderdeel.id !== oId)){
+    const { data } = await sb.from('lesonderdelen').select('*').eq('id', oId).maybeSingle();
+    L.onderdeel = data; L.antwoorden = {}; L.gestemd = false;
+    const { data: eigen } = await sb.from('stemmen').select('id').eq('sessie_id', s.id)
+      .eq('lesonderdeel_id', oId).eq('nickname', L.nickname).maybeSingle();
+    if (eigen) L.gestemd = true;
+  }
+  renderLeerling();
+}
+function wachtScherm(icoon, titel, sub){
+  return `<div class="wacht-scherm"><div class="wacht-icoon">${icoon}</div>
+    <div class="wacht-titel">${esc(titel)}</div><div class="wacht-sub">${esc(sub)}</div></div>`;
+}
+function renderLeerling(){
+  const app = $('#app');
+  const s = L.sessie, o = L.onderdeel;
+  let body = '';
+  if (!s || s.fase === 'lobby' || s.fase === 'overzicht' || !o){
+    body = wachtScherm('🔔','Je doet mee!','Kijk naar het bord — de les begint zo.');
+  } else if (s.fase === 'klaar'){
+    body = wachtScherm('🎉','Dat was de les!','Goed gedaan. Blijf vragen, blijf denken.');
+  } else if (s.fase === 'tonen'){
+    body = inhoudHTML(o, false) + wachtScherm('👀','Kijk naar het bord','');
+  } else if (s.fase === 'stemmen'){
+    body = L.gestemd
+      ? inhoudHTML(o, false) + wachtScherm('✅','Stem ontvangen','Wacht tot iedereen gestemd heeft.')
+      : inhoudHTML(o, false) + stemFormulierHTML(o);
+  } else if (s.fase === 'uitslag'){
+    body = wachtScherm('📊','Stemmen gesloten','De verdeling van de klas staat op het bord.');
+  } else if (s.fase === 'onthuld'){
+    const badge = o.oordeel === 'zin' ? '<div class="oordeel-badge zin">✔ ZIN</div>'
+      : o.oordeel === 'onzin' ? '<div class="oordeel-badge onzin">✖ ONZIN</div>' : '';
+    body = `<div class="wacht-scherm">${badge}
+      ${o.toelichting ? `<p style="margin-top:16px;color:var(--ink-soft);font-size:15px;line-height:1.6">${esc(o.toelichting)}</p>` : '<div class="wacht-sub" style="margin-top:14px">De uitleg staat op het bord.</div>'}
+    </div>`;
+  }
+  app.innerHTML = topbarHTML('') + `<div class="wrap">
+    <div class="stem-kop">
+      <div class="logo" style="font-size:16px"><span class="bel">🔔</span>Zin <span>of</span> Onzin?</div>
+      <span class="stem-leerling">${esc(L.nickname)} · ${esc(s.code)}</span>
+    </div>${body}</div>`;
+}
+
+/* ── Stem-formulier: stappen na elkaar, volgende ontgrendelt ── */
+function stemFormulierHTML(o){
+  const stappen = stappenVan(o);
+  if (!stappen.length) return wachtScherm('👀','Kijk naar het bord','');
+  return `<div id="stemForm">
+    ${stappen.map((st,i) => stapHTML(st, i, stappen.length)).join('')}
+    <div class="btn-rij"><button class="btn btn-primary btn-blok" id="verstuurBtn" disabled onclick="verstuurStem()">Verstuur mijn stem ✓</button></div>
+  </div>`;
+}
+function stapHTML(st, i, totaal){
+  const locked = i > 0 ? 'locked' : '';
+  let binnen = '';
+  if (st.type === 'schaal'){
+    binnen = `<div class="opties">` + (st.labels||[]).map((lab,j) =>
+      `<button class="optie" data-stap="${esc(st.id)}" data-val="${j}" onclick="kiesEnkel(this)">
+        <span class="schaal-nr">${j+1}</span><span>${esc(lab)}</span></button>`).join('') + `</div>`;
+  } else if (st.type === 'keuze'){
+    binnen = `<div class="opties">` + (st.opties||[]).map(op =>
+      `<button class="optie" data-stap="${esc(st.id)}" data-val="${esc(op.id)}" onclick="kiesEnkel(this)">
+        ${op.emoji ? `<span class="oe">${esc(op.emoji)}</span>` : ''}<span>${esc(op.tekst)}</span></button>`).join('') + `</div>`;
+  } else if (st.type === 'multi'){
+    binnen = `<div class="opties">` + (st.opties||[]).map(op =>
+      `<button class="optie" data-stap="${esc(st.id)}" data-val="${esc(op.id)}" data-excl="${op.exclusief?'1':''}" onclick="kiesMulti(this)">
+        ${op.emoji ? `<span class="oe">${esc(op.emoji)}</span>` : ''}<span>${esc(op.tekst)}</span></button>`).join('') + `</div>`;
+  } else if (st.type === 'alarmbellen'){
+    const ids = (st.bellen && st.bellen.length) ? st.bellen : ALARMBELLEN.map(b=>b.id);
+    binnen = `<div class="opties">` + ids.map(id => { const b = bel(id); if (!b) return '';
+      return `<button class="optie" data-stap="${esc(st.id)}" data-val="${esc(id)}" onclick="kiesMulti(this)">
+        <span class="oe">${esc(b.emoji)}</span><span>${esc(b.naam)} — <i style="font-weight:500">${esc(b.kernvraag||'')}</i></span></button>`; }).join('') + `</div>`;
+  } else if (st.type === 'zekerheid'){
+    const min = st.min ?? 50, max = st.max ?? 100, stap = st.stap ?? 10;
+    let knoppen = '';
+    for (let v = min; v <= max; v += stap)
+      knoppen += `<button class="optie" data-stap="${esc(st.id)}" data-val="${v}" onclick="kiesEnkel(this)"><span class="schaal-nr">%</span><span>${v}% zeker</span></button>`;
+    binnen = `<div class="opties">${knoppen}</div>`;
+  }
+  return `<div class="stap-blok ${locked}" data-stapblok="${esc(st.id)}">
+    ${totaal > 1 ? `<div class="stap-nr">Stap ${i+1} van ${totaal}</div>` : ''}
+    <div class="stap-vraag">${esc(st.vraag||'')}</div>${binnen}</div>`;
+}
+function kiesEnkel(knop){
+  const stapId = knop.dataset.stap;
+  knop.closest('.opties').querySelectorAll('.optie').forEach(o => o.classList.remove('gekozen'));
+  knop.classList.add('gekozen');
+  const raw = knop.dataset.val;
+  L.antwoorden[stapId] = isNaN(raw) ? raw : Number(raw);
+  updateStapStatus();
+}
+function kiesMulti(knop){
+  const stapId = knop.dataset.stap;
+  const groep = knop.closest('.opties');
+  const excl = knop.dataset.excl === '1';
+  if (excl){
+    groep.querySelectorAll('.optie').forEach(o => { if (o !== knop) o.classList.remove('gekozen'); });
+    knop.classList.toggle('gekozen');
+  } else {
+    groep.querySelectorAll('.optie[data-excl="1"]').forEach(o => o.classList.remove('gekozen'));
+    knop.classList.toggle('gekozen');
+  }
+  const gekozen = [...groep.querySelectorAll('.optie.gekozen')].map(o => o.dataset.val);
+  if (gekozen.length) L.antwoorden[stapId] = gekozen; else delete L.antwoorden[stapId];
+  updateStapStatus();
+}
+function updateStapStatus(){
+  const stappen = stappenVan(L.onderdeel);
+  let alles = true;
+  stappen.forEach((st, i) => {
+    const blok = document.querySelector(`[data-stapblok="${CSS.escape(st.id)}"]`);
+    const klaarTotHier = stappen.slice(0, i).every(v => L.antwoorden[v.id] !== undefined);
+    if (blok) blok.classList.toggle('locked', !klaarTotHier);
+    if (L.antwoorden[st.id] === undefined) alles = false;
+  });
+  const btn = $('#verstuurBtn');
+  if (btn) btn.disabled = !alles;
+}
+async function verstuurStem(){
+  const btn = $('#verstuurBtn'); btn.disabled = true; btn.textContent = 'Versturen…';
+  const { error } = await sb.from('stemmen').upsert({
+    sessie_id: L.sessie.id, lesonderdeel_id: L.onderdeel.id,
+    nickname: L.nickname, antwoord: L.antwoorden
+  }, { onConflict: 'sessie_id,lesonderdeel_id,nickname' });
+  if (error){ btn.disabled = false; btn.textContent = 'Opnieuw proberen'; return; }
+  L.gestemd = true; renderLeerling();
+}
+
+/* ════════════════════════ DIGIBORD ════════════════════════ */
+const P = { sessie:null, les:null, onderdelen:[], idx:-1, deelnemers:[], stemmen:[], kanaal:null, poll:null };
+
+async function renderBord(app){
+  if (P.sessie) return tekenBord();
+  const { data: lessen } = await sb.from('lessen').select('*').order('aangemaakt');
+  app.innerHTML = topbarHTML('bord') + `<div class="wrap">
+    <div class="kaart">
+      <h1 class="titel">Start een les</h1>
+      <p class="sub">Kies een les — daarna verschijnt de sessiecode groot op het bord.</p>
+      ${(lessen||[]).map(l => `<div class="lijst-rij">
+        <div class="lr-main"><div class="lr-naam">${esc(l.naam)}</div><div class="lr-meta">${esc(l.beschrijving||'')}</div></div>
+        <button class="btn btn-primary btn-klein" onclick="startSessie(${l.id})">Start →</button>
+      </div>`).join('') || '<p class="sub">Nog geen lessen. Maak er een in de editor.</p>'}
+    </div></div>`;
+}
+async function startSessie(lesId){
+  const { data: les } = await sb.from('lessen').select('*').eq('id', lesId).maybeSingle();
+  const { data: rows } = await sb.from('les_onderdelen').select('volgorde, lesonderdelen(*)')
+    .eq('les_id', lesId).order('volgorde');
+  P.les = les;
+  P.onderdelen = (rows||[]).map(r => r.lesonderdelen).filter(Boolean);
+  let sessie = null, probeer = 0;
+  while (!sessie && probeer < 8){
+    probeer++;
+    const { data, error } = await sb.from('sessies')
+      .insert({ code: nieuweCode(), les_id: lesId, fase: 'lobby' }).select().maybeSingle();
+    if (!error) sessie = data;
+  }
+  if (!sessie) return alert('Sessie starten lukte niet — probeer opnieuw.');
+  P.sessie = sessie; P.idx = -1; P.deelnemers = []; P.stemmen = [];
+  abonneerBord();
+  tekenBord();
+}
+function abonneerBord(){
+  if (P.kanaal) sb.removeChannel(P.kanaal);
+  P.kanaal = sb.channel('bord-' + P.sessie.id)
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'deelnemers', filter:'sessie_id=eq.'+P.sessie.id },
+      pl => { if (!P.deelnemers.find(d => d.nickname === pl.new.nickname)) P.deelnemers.push(pl.new); tekenBord(); })
+    .on('postgres_changes', { event:'*', schema:'public', table:'stemmen', filter:'sessie_id=eq.'+P.sessie.id },
+      pl => { const n = pl.new; if (!n) return;
+        const i = P.stemmen.findIndex(s => s.nickname === n.nickname && s.lesonderdeel_id === n.lesonderdeel_id);
+        if (i >= 0) P.stemmen[i] = n; else P.stemmen.push(n);
+        tekenBord(); })
+    .subscribe();
+  clearInterval(P.poll);
+  P.poll = setInterval(async () => {       // vangnet
+    const { data: dl } = await sb.from('deelnemers').select('*').eq('sessie_id', P.sessie.id);
+    const { data: st } = await sb.from('stemmen').select('*').eq('sessie_id', P.sessie.id);
+    const veranderd = (dl||[]).length !== P.deelnemers.length || (st||[]).length !== P.stemmen.length;
+    P.deelnemers = dl || P.deelnemers; P.stemmen = st || P.stemmen;
+    if (veranderd) tekenBord();
+  }, 4000);
+}
+async function zetFase(fase, idx){
+  if (idx !== undefined) P.idx = idx;
+  const o = P.idx >= 0 ? P.onderdelen[P.idx] : null;
+  P.sessie.fase = fase;
+  P.sessie.actief_lesonderdeel_id = o ? o.id : null;
+  await sb.from('sessies').update({ fase, actief_lesonderdeel_id: o ? o.id : null }).eq('id', P.sessie.id);
+  tekenBord();
+}
+function gaNaarOnderdeel(i){
+  const o = P.onderdelen[i];
+  zetFase(stappenVan(o).length ? 'stemmen' : 'tonen', i);
+}
+function volgendeOnderdeel(){
+  if (P.idx + 1 < P.onderdelen.length) gaNaarOnderdeel(P.idx + 1);
+  else zetFase('klaar', -1);
+}
+async function stopSessie(){
+  if (!confirm('Sessie beëindigen?')) return;
+  await sb.from('sessies').update({ actief: false, fase: 'klaar' }).eq('id', P.sessie.id);
+  clearInterval(P.poll);
+  if (P.kanaal) sb.removeChannel(P.kanaal);
+  P.sessie = null; P.idx = -1;
+  render();
+}
+
+function stemmenVoorActief(){
+  const o = P.onderdelen[P.idx];
+  return o ? P.stemmen.filter(s => s.lesonderdeel_id === o.id) : [];
+}
+function tekenBord(){
+  const app = $('#app');
+  const s = P.sessie;
+  if (!s) return renderBord(app);
+  let body = '';
+  if (s.fase === 'lobby') body = bordLobbyHTML();
+  else if (s.fase === 'overzicht' || s.fase === 'klaar') body = bordOverzichtHTML(s.fase === 'klaar');
+  else body = bordOnderdeelHTML();
+  app.innerHTML = topbarHTML('bord') + `<div class="bord">${body}</div>`;
+}
+function bordLobbyHTML(){
+  return `<div style="text-align:center;padding-top:4vh">
+    <div class="logo" style="font-size:30px;justify-content:center"><span class="bel">🔔</span>Zin <span>of</span> Onzin?</div>
+    <div class="code-reus">${esc(P.sessie.code)}</div>
+    <div class="code-uitleg">Ga naar <b>zinofonzin.nl</b> · vul de code in · kies een nickname</div>
+    <div class="chips">${P.deelnemers.map(d => `<span class="chip">${esc(d.nickname)}</span>`).join('') || '<span class="sub">Wachten op de eerste leerlingen…</span>'}</div>
+    <div class="btn-rij" style="justify-content:center;margin-top:34px">
+      <button class="btn btn-primary" onclick="zetFase('overzicht')">Start de les (${P.deelnemers.length} ${P.deelnemers.length===1?'leerling':'leerlingen'}) →</button>
+      <button class="btn btn-ghost" onclick="stopSessie()">Stoppen</button>
+    </div></div>`;
+}
+function bordOverzichtHTML(klaar){
+  return `<div class="bord-kop">
+      <div class="bord-stap-label">${esc(P.les.naam)}</div>
+      <div class="topbar-spacer"></div>
+      <span class="sessiecode-badge">${esc(P.sessie.code)}</span>
+    </div>
+    <h1 class="titel" style="font-size:clamp(28px,4vw,44px)">${klaar ? 'Dat was de les! 🎉' : 'Dit gaan we doen'}</h1>
+    ${klaar ? '<p class="sub" style="font-size:18px">Blijf vragen. Blijf denken. Blijf samen kritisch.</p>' : ''}
+    <div class="overzicht-grid">
+      ${P.onderdelen.map((o,i) => `<button class="ov-kaart ${i <= P.idx ? 'gedaan' : ''}" onclick="gaNaarOnderdeel(${i})">
+        <div class="ov-nr">Onderdeel ${i+1}</div>
+        <div class="ov-naam">${esc(o.naam)}</div>
+        <div class="ov-meta">${esc(stemtypeLabel(o))}${stappenVan(o).length ? ' · stemronde' : ''}</div>
+      </button>`).join('')}
+    </div>
+    <div class="btn-rij">
+      ${!klaar ? `<button class="btn btn-primary" onclick="gaNaarOnderdeel(${Math.max(P.idx+1,0)})">${P.idx<0?'Begin bij onderdeel 1':'Verder met onderdeel '+(P.idx+2)} →</button>` : ''}
+      <button class="btn btn-ghost" onclick="stopSessie()">Sessie beëindigen</button>
+    </div>`;
+}
+function bordOnderdeelHTML(){
+  const o = P.onderdelen[P.idx], s = P.sessie;
+  const stappen = stappenVan(o);
+  const stemmen = stemmenVoorActief();
+  const kop = `<div class="bord-kop">
+      <div class="bord-stap-label">Onderdeel ${P.idx+1} van ${P.onderdelen.length} — ${esc(o.naam)}</div>
+      <div class="progress-pills">${P.onderdelen.map((_,i) =>
+        `<span class="progress-pill ${i < P.idx ? 'done' : i === P.idx ? 'active' : ''}"></span>`).join('')}</div>
+      <span class="sessiecode-badge">${esc(s.code)}</span>
+    </div>`;
+  let onder = '';
+  if (s.fase === 'tonen'){
+    onder = `<div class="btn-rij">
+      <button class="btn btn-primary" onclick="volgendeOnderdeel()">Volgende →</button>
+      <button class="btn btn-ghost" onclick="zetFase('overzicht')">Overzicht</button></div>`;
+  } else if (s.fase === 'stemmen'){
+    onder = `<div class="bord-status">
+        <span class="stem-teller"><b>${stemmen.length}</b> / ${P.deelnemers.length} gestemd</span>
+        <div class="chips" style="justify-content:flex-start">${P.deelnemers.map(d =>
+          `<span class="chip ${stemmen.find(st => st.nickname === d.nickname) ? 'heeft-gestemd' : ''}">${esc(d.nickname)}</span>`).join('')}</div>
+      </div>
+      <div class="btn-rij">
+        <button class="btn btn-primary" onclick="zetFase('uitslag')">Toon uitslag 📊</button>
+        <button class="btn btn-ghost" onclick="zetFase('overzicht')">Overzicht</button></div>`;
+  } else if (s.fase === 'uitslag'){
+    onder = uitslagHTML(o, stemmen) + `<div class="btn-rij">
+        <button class="btn btn-primary" onclick="zetFase('onthuld')">Onthul het oordeel →</button>
+        <button class="btn btn-ghost" onclick="zetFase('stemmen')">Terug naar stemmen</button></div>`;
+  } else if (s.fase === 'onthuld'){
+    const badge = o.oordeel === 'zin' ? '<div class="oordeel-badge zin">✔ ZIN</div>'
+      : o.oordeel === 'onzin' ? '<div class="oordeel-badge onzin">✖ ONZIN</div>'
+      : '<div class="oordeel-badge nvt">💭 GEEN OORDEEL — DAAROM CHECKEN WE</div>';
+    const pills = (o.toelichting_pills||[]).map(pillHTML).join('');
+    onder = uitslagHTML(o, stemmen) + `<div class="onthulling">${badge}
+        ${o.toelichting ? `<div class="toelichting">${esc(o.toelichting)}</div>` : ''}
+        ${pills ? `<div class="pills">${pills}</div>` : ''}
+      </div>
+      <div class="btn-rij">
+        <button class="btn btn-primary" onclick="volgendeOnderdeel()">${P.idx+1 < P.onderdelen.length ? 'Volgende onderdeel →' : 'Les afronden 🎉'}</button>
+        <button class="btn btn-ghost" onclick="zetFase('overzicht')">Overzicht</button></div>`;
+  }
+  return kop + inhoudHTML(o, true) + onder;
+}
+
+/* ── Uitslag: verdeling per stap (vóór het oordeel — kernpunt) ── */
+function uitslagHTML(o, stemmen){
+  const stappen = stappenVan(o);
+  if (!stappen.length) return '';
+  const n = stemmen.length || 1;
+  return stappen.map(st => {
+    let rijen = [];
+    if (st.type === 'schaal'){
+      rijen = (st.labels||[]).map((lab,j) => [lab, stemmen.filter(s => s.antwoord[st.id] === j).length]);
+    } else if (st.type === 'keuze'){
+      rijen = (st.opties||[]).map(op => [(op.emoji?op.emoji+' ':'')+op.tekst, stemmen.filter(s => s.antwoord[st.id] === op.id).length]);
+    } else if (st.type === 'multi'){
+      rijen = (st.opties||[]).map(op => [(op.emoji?op.emoji+' ':'')+op.tekst, stemmen.filter(s => (s.antwoord[st.id]||[]).includes(op.id)).length]);
+    } else if (st.type === 'alarmbellen'){
+      const ids = (st.bellen && st.bellen.length) ? st.bellen : ALARMBELLEN.map(b=>b.id);
+      rijen = ids.map(id => { const b = bel(id); return [(b?b.emoji+' '+b.naam:id), stemmen.filter(s => (s.antwoord[st.id]||[]).includes(id)).length]; });
+    } else if (st.type === 'zekerheid'){
+      const min = st.min ?? 50, max = st.max ?? 100, stap = st.stap ?? 10;
+      for (let v = min; v <= max; v += stap) rijen.push([v + '% zeker', stemmen.filter(s => s.antwoord[st.id] === v).length]);
+    }
+    const maxC = Math.max(1, ...rijen.map(r => r[1]));
+    return `<div class="bar-sectie">
+      <h3>${esc(st.vraag||'')}</h3>
+      <div class="bs-sub">${stemmen.length} ${stemmen.length===1?'stem':'stemmen'} — zo dacht de klas erover vóórdat we het oordeel zien</div>
+      <div class="reveal-bars">${rijen.map(([lab,c]) => `<div class="bar-rij">
+        <div class="bar-label">${esc(lab)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/maxC*100)}%"></div></div>
+        <div class="bar-pct">${Math.round(c/n*100)}%</div>
+      </div>`).join('')}</div></div>`;
+  }).join('');
+}
+
+/* ════════════════════════ EDITOR ════════════════════════ */
+const E = { tab:'onderdelen', pool:[], lessen:[], draft:null, les:null, lesRijen:[] };
+
+const INHOUDSTYPES = {
+  afzender:   { naam:'Afzender',  velden:[['naam','Naam','input'],['omschrijving','Credentials / omschrijving','input'],['type_label','Type-label (influencer, expert…)','input'],['uitspraak','Uitspraak (optioneel)','textarea'],['context','Context (optioneel)','input'],['foto','Foto','media'],['afbeelding','Extra beeld (optioneel)','media']] },
+  uitspraak:  { naam:'Uitspraak', velden:[['quote','De uitspraak (quote)','textarea'],['afzender_naam','Afzender — naam','input'],['afzender_omschrijving','Afzender — omschrijving','input'],['context','Context (optioneel)','input'],['afbeelding','Beeld (optioneel)','media']] },
+  situatie:   { naam:'Situatie',  velden:[['tekst','Beschrijving van de situatie','textarea'],['afbeelding','Beeld (optioneel)','media']] },
+  beeld:      { naam:'Beeld / media', velden:[['claim','Claim bij het beeld','textarea'],['url','Afbeelding of video','media'],['omschrijving','Bron-omschrijving','input']] },
+  video:      { naam:'Video',     velden:[['titel','Titel','input'],['url','Video (YouTube/Vimeo/mp4)','media'],['omschrijving','Omschrijving','input']] },
+  uitleg:     { naam:'Uitleg / instructie', velden:[['titel','Titel','input'],['tekst','Tekst','textarea'],['afbeelding','Beeld (optioneel)','media']] }
+};
+const STAPTYPES = { schaal:'Schaal (instelbare gradaties)', keuze:'Keuze (één antwoord)', multi:'Multi-select (meerdere)', alarmbellen:'Alarmbellen aantikken', zekerheid:'Zekerheidsschaal (%)' };
+
+async function renderEditor(app){
+  const { data: pool } = await sb.from('lesonderdelen').select('*').order('aangemaakt');
+  const { data: lessen } = await sb.from('lessen').select('*').order('aangemaakt');
+  E.pool = pool || []; E.lessen = lessen || [];
+  tekenEditor();
+}
+function tekenEditor(){
+  const app = $('#app');
+  let body = '';
+  if (E.draft) body = formOnderdeelHTML();
+  else if (E.les) body = formLesHTML();
+  else body = `<div class="tabs">
+      <button class="tab ${E.tab==='onderdelen'?'active':''}" onclick="E.tab='onderdelen';tekenEditor()">Onderdelen-pool (${E.pool.length})</button>
+      <button class="tab ${E.tab==='lessen'?'active':''}" onclick="E.tab='lessen';tekenEditor()">Lessen (${E.lessen.length})</button>
+    </div>` + (E.tab === 'onderdelen' ? lijstOnderdelenHTML() : lijstLessenHTML());
+  app.innerHTML = topbarHTML('editor') + `<div class="wrap-breed" id="editorWrap">${body}</div>`;
+}
+function lijstOnderdelenHTML(){
+  return `<button class="btn btn-primary" onclick="nieuwOnderdeel()" style="margin-bottom:16px">+ Nieuw onderdeel</button>
+    ${E.pool.map(o => `<div class="lijst-rij">
+      <div class="lr-main"><div class="lr-naam">${esc(o.naam)}</div>
+        <div class="lr-meta">${esc((INHOUDSTYPES[o.inhoudstype]||{}).naam || o.inhoudstype)} · ${esc(stemtypeLabel(o))} · oordeel: ${esc(o.oordeel||'nvt')}</div></div>
+      <button class="icoon-btn" title="Bewerken" onclick="bewerkOnderdeel(${o.id})">✏️</button>
+      <button class="icoon-btn rood" title="Verwijderen" onclick="verwijderOnderdeel(${o.id})">✕</button>
+    </div>`).join('') || '<p class="sub">De pool is nog leeg.</p>'}`;
+}
+function nieuwOnderdeel(){
+  E.draft = { id:null, naam:'', inhoudstype:'situatie', inhoud:{}, stappen:[], oordeel:'nvt', toelichting:'', toelichting_pills:[] };
+  tekenEditor();
+}
+function bewerkOnderdeel(id){
+  const o = E.pool.find(x => x.id === id);
+  E.draft = { id:o.id, naam:o.naam, inhoudstype:o.inhoudstype, inhoud:JSON.parse(JSON.stringify(o.inhoud||{})),
+    stappen:JSON.parse(JSON.stringify(stappenVan(o))), oordeel:o.oordeel||'nvt',
+    toelichting:o.toelichting||'', toelichting_pills:[...(o.toelichting_pills||[])] };
+  tekenEditor();
+}
+async function verwijderOnderdeel(id){
+  if (!confirm('Onderdeel verwijderen? Het verdwijnt ook uit lessen die het gebruiken.')) return;
+  await sb.from('lesonderdelen').delete().eq('id', id);
+  renderEditor($('#app'));
+}
+
+/* ── Formulier: één onderdeel ── */
+function veldHTML(pad, label, soort, waarde){
+  if (soort === 'textarea') return `<div class="veld"><label>${esc(label)}</label><textarea data-pad="${esc(pad)}">${esc(waarde||'')}</textarea></div>`;
+  if (soort === 'media') return `<div class="veld"><label>${esc(label)}</label>
+      <input data-pad="${esc(pad)}" placeholder="https://… (of upload hieronder)" value="${esc(waarde||'')}">
+      <input type="file" accept="image/*,video/*" style="margin-top:7px;padding:8px" onchange="uploadMedia(this,'${esc(pad)}')">
+      <div class="hint">Upload gaat naar de Supabase-bucket ‘media’.</div></div>`;
+  return `<div class="veld"><label>${esc(label)}</label><input data-pad="${esc(pad)}" value="${esc(waarde||'')}"></div>`;
+}
+function formOnderdeelHTML(){
+  const d = E.draft;
+  const it = INHOUDSTYPES[d.inhoudstype];
+  return `<div class="kaart">
+    <h1 class="titel">${d.id ? 'Onderdeel bewerken' : 'Nieuw onderdeel'}</h1>
+    <div class="veld"><label>Naam (voor jouw overzicht)</label><input data-pad="naam" value="${esc(d.naam)}"></div>
+
+    <div class="sectie-titel">Wat toon je? — inhoudstype</div>
+    <div class="veld"><select onchange="E.draft.inhoudstype=this.value;tekenEditor()">
+      ${Object.entries(INHOUDSTYPES).map(([k,v]) => `<option value="${k}" ${d.inhoudstype===k?'selected':''}>${esc(v.naam)}</option>`).join('')}
+    </select></div>
+    ${it.velden.map(([veld,label,soort]) => veldHTML('inhoud.'+veld, label, soort, d.inhoud[veld])).join('')}
+
+    <div class="sectie-titel">Wat vraag je? — stemstappen (geen stappen = puur tonen)</div>
+    ${d.stappen.map((st,i) => stapEditorHTML(st,i)).join('')}
+    <button class="btn btn-ghost btn-klein" onclick="E.draft.stappen.push({id:'stap'+(Date.now()%100000),type:'schaal',vraag:'',labels:['','','','','']});tekenEditor()">+ Stap toevoegen</button>
+
+    <div class="sectie-titel">De onthulling</div>
+    <div class="twee-kolommen">
+      <div class="veld"><label>Oordeel</label><select data-pad="oordeel">
+        <option value="zin" ${d.oordeel==='zin'?'selected':''}>✔ Zin</option>
+        <option value="onzin" ${d.oordeel==='onzin'?'selected':''}>✖ Onzin</option>
+        <option value="nvt" ${d.oordeel==='nvt'?'selected':''}>Geen oordeel / n.v.t.</option>
+      </select></div>
+    </div>
+    <div class="veld"><label>Toelichting (verschijnt na de onthulling)</label><textarea data-pad="toelichting">${esc(d.toelichting)}</textarea></div>
+    <div class="veld"><label>Alarmbellen bij de toelichting</label>
+      <div class="checkrij">${ALARMBELLEN.map(b => `<label class="${d.toelichting_pills.includes(b.id)?'aan':''}">
+        <input type="checkbox" ${d.toelichting_pills.includes(b.id)?'checked':''} onchange="togglePill('${b.id}',this)"> ${esc(b.emoji)} ${esc(b.naam)}</label>`).join('')}</div></div>
+
+    <div class="btn-rij">
+      <button class="btn btn-primary" onclick="bewaarOnderdeel()">Opslaan</button>
+      <button class="btn btn-ghost" onclick="E.draft=null;tekenEditor()">Annuleren</button>
+    </div></div>`;
+}
+function stapEditorHTML(st, i){
+  let extra = '';
+  if (st.type === 'schaal'){
+    extra = `<div class="veld"><label>Schaal-labels — één per regel (aantal regels = aantal gradaties)</label>
+      <textarea data-pad="stappen.${i}.__labels" rows="5">${esc((st.labels||[]).join('\n'))}</textarea></div>`;
+  } else if (st.type === 'keuze' || st.type === 'multi'){
+    extra = (st.opties||[]).map((op,j) => `<div class="optie-rij">
+        <input class="emoji-in" data-pad="stappen.${i}.opties.${j}.emoji" placeholder="😀" value="${esc(op.emoji||'')}">
+        <input data-pad="stappen.${i}.opties.${j}.tekst" placeholder="Optietekst" value="${esc(op.tekst||'')}">
+        ${st.type==='multi' ? `<label class="excl"><input type="checkbox" ${op.exclusief?'checked':''} onchange="E.draft.stappen[${i}].opties[${j}].exclusief=this.checked">sluit rest uit</label>` : ''}
+        <button class="icoon-btn rood" onclick="E.draft.stappen[${i}].opties.splice(${j},1);tekenEditor()">✕</button>
+      </div>`).join('') +
+      `<button class="btn btn-ghost btn-klein" onclick="E.draft.stappen[${i}].opties=E.draft.stappen[${i}].opties||[];E.draft.stappen[${i}].opties.push({id:'op'+(Date.now()%100000),tekst:''});tekenEditor()">+ Optie</button>`;
+  } else if (st.type === 'alarmbellen'){
+    const sel = st.bellen || [];
+    extra = `<div class="veld"><label>Welke bellen mogen aangetikt worden? (niets = alle)</label>
+      <div class="checkrij">${ALARMBELLEN.map(b => `<label class="${sel.includes(b.id)?'aan':''}">
+        <input type="checkbox" ${sel.includes(b.id)?'checked':''} onchange="toggleBel(${i},'${b.id}',this)"> ${esc(b.emoji)} ${esc(b.naam)}</label>`).join('')}</div></div>`;
+  } else if (st.type === 'zekerheid'){
+    extra = `<div class="twee-kolommen">
+      <div class="veld"><label>Min %</label><input type="number" data-pad="stappen.${i}.min" value="${st.min ?? 50}"></div>
+      <div class="veld"><label>Max %</label><input type="number" data-pad="stappen.${i}.max" value="${st.max ?? 100}"></div></div>
+      <div class="veld"><label>Stapgrootte</label><input type="number" data-pad="stappen.${i}.stap" value="${st.stap ?? 10}"></div>`;
+  }
+  return `<div class="stap-editor">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+      <strong style="font-size:13px">Stap ${i+1}</strong>
+      <select style="flex:1" onchange="wisselStaptype(${i},this.value)">
+        ${Object.entries(STAPTYPES).map(([k,v]) => `<option value="${k}" ${st.type===k?'selected':''}>${esc(v)}</option>`).join('')}
+      </select>
+      <button class="icoon-btn" ${i===0?'disabled':''} onclick="wisselStap(${i},${i-1})">↑</button>
+      <button class="icoon-btn" ${i===E.draft.stappen.length-1?'disabled':''} onclick="wisselStap(${i},${i+1})">↓</button>
+      <button class="icoon-btn rood" onclick="E.draft.stappen.splice(${i},1);tekenEditor()">✕</button>
+    </div>
+    <div class="veld"><label>De vraag aan de leerling</label><input data-pad="stappen.${i}.vraag" value="${esc(st.vraag||'')}"></div>
+    ${extra}</div>`;
+}
+function wisselStaptype(i, type){
+  const st = E.draft.stappen[i];
+  st.type = type;
+  if (type === 'schaal' && !st.labels) st.labels = ['','','','',''];
+  if ((type === 'keuze' || type === 'multi') && !st.opties) st.opties = [{id:'op'+(Date.now()%100000),tekst:''}];
+  tekenEditor();
+}
+function wisselStap(i, j){ const s = E.draft.stappen; [s[i],s[j]] = [s[j],s[i]]; tekenEditor(); }
+function togglePill(id, box){
+  const p = E.draft.toelichting_pills;
+  if (box.checked){ if (!p.includes(id)) p.push(id); } else E.draft.toelichting_pills = p.filter(x => x !== id);
+  box.closest('label').classList.toggle('aan', box.checked);
+}
+function toggleBel(i, id, box){
+  const st = E.draft.stappen[i]; st.bellen = st.bellen || [];
+  if (box.checked){ if (!st.bellen.includes(id)) st.bellen.push(id); } else st.bellen = st.bellen.filter(x => x !== id);
+  box.closest('label').classList.toggle('aan', box.checked);
+}
+/* één gedelegeerde input-handler: schrijft alles naar de draft */
+document.addEventListener('input', e => {
+  const pad = e.target.dataset && e.target.dataset.pad;
+  if (!pad || !E.draft) return;
+  let val = e.target.value;
+  const delen = pad.split('.');
+  let doel = E.draft;
+  for (let i = 0; i < delen.length - 1; i++){ if (doel[delen[i]] === undefined) doel[delen[i]] = {}; doel = doel[delen[i]]; }
+  const laatste = delen[delen.length-1];
+  if (laatste === '__labels') doel.labels = val.split('\n').map(s => s.trim()).filter(Boolean);
+  else if (e.target.type === 'number') doel[laatste] = Number(val);
+  else doel[laatste] = val;
+});
+async function uploadMedia(input, pad){
+  const f = input.files[0];
+  if (!f) return;
+  input.disabled = true;
+  const naam = Date.now() + '-' + f.name.replace(/[^\w.\-]/g,'_');
+  const { error } = await sb.storage.from('media').upload(naam, f);
+  input.disabled = false;
+  if (error) return alert('Upload mislukt: ' + error.message);
+  const { data } = sb.storage.from('media').getPublicUrl(naam);
+  const veld = document.querySelector(`[data-pad="${pad}"]`);
+  veld.value = data.publicUrl;
+  veld.dispatchEvent(new Event('input', {bubbles:true}));
+}
+async function bewaarOnderdeel(){
+  const d = E.draft;
+  if (!d.naam.trim()) return alert('Geef het onderdeel een naam.');
+  const rij = { naam:d.naam, inhoudstype:d.inhoudstype, inhoud:d.inhoud,
+    stem_config:{ stappen:d.stappen }, oordeel:d.oordeel, toelichting:d.toelichting,
+    toelichting_pills:d.toelichting_pills };
+  const q = d.id ? sb.from('lesonderdelen').update(rij).eq('id', d.id) : sb.from('lesonderdelen').insert(rij);
+  const { error } = await q;
+  if (error) return alert('Opslaan mislukte: ' + error.message);
+  E.draft = null;
+  renderEditor($('#app'));
+}
+
+/* ── Lessen samenstellen ── */
+function lijstLessenHTML(){
+  return `<button class="btn btn-primary" onclick="nieuweLes()" style="margin-bottom:16px">+ Nieuwe les</button>
+    ${E.lessen.map(l => `<div class="lijst-rij">
+      <div class="lr-main"><div class="lr-naam">${esc(l.naam)}</div><div class="lr-meta">${esc(l.beschrijving||'')}</div></div>
+      <button class="icoon-btn" title="Samenstellen" onclick="openLes(${l.id})">✏️</button>
+      <button class="icoon-btn rood" title="Verwijderen" onclick="verwijderLes(${l.id})">✕</button>
+    </div>`).join('') || '<p class="sub">Nog geen lessen.</p>'}`;
+}
+async function nieuweLes(){
+  const naam = prompt('Naam van de les:');
+  if (!naam) return;
+  await sb.from('lessen').insert({ naam });
+  renderEditor($('#app'));
+}
+async function verwijderLes(id){
+  if (!confirm('Les verwijderen? (De onderdelen blijven in de pool.)')) return;
+  await sb.from('lessen').delete().eq('id', id);
+  renderEditor($('#app'));
+}
+async function openLes(id){
+  E.les = E.lessen.find(l => l.id === id);
+  const { data } = await sb.from('les_onderdelen').select('id, volgorde, lesonderdeel_id, lesonderdelen(naam, inhoudstype, stem_config)')
+    .eq('les_id', id).order('volgorde');
+  E.lesRijen = data || [];
+  tekenEditor();
+}
+function formLesHTML(){
+  const l = E.les;
+  return `<div class="kaart">
+    <h1 class="titel">Les samenstellen</h1>
+    <div class="twee-kolommen">
+      <div class="veld"><label>Naam</label><input id="lesNaam" value="${esc(l.naam)}"></div>
+      <div class="veld"><label>Beschrijving</label><input id="lesBesch" value="${esc(l.beschrijving||'')}"></div>
+    </div>
+    <div class="sectie-titel">Onderdelen in deze les (volgorde = lesvolgorde)</div>
+    ${E.lesRijen.map((r,i) => `<div class="lijst-rij">
+      <div class="lr-main"><div class="lr-naam">${i+1}. ${esc(r.lesonderdelen?.naam||'?')}</div>
+        <div class="lr-meta">${esc(stemtypeLabel(r.lesonderdelen||{}))}</div></div>
+      <button class="icoon-btn" ${i===0?'disabled':''} onclick="schuifLesRij(${i},-1)">↑</button>
+      <button class="icoon-btn" ${i===E.lesRijen.length-1?'disabled':''} onclick="schuifLesRij(${i},1)">↓</button>
+      <button class="icoon-btn rood" onclick="weghaalLesRij(${i})">✕</button>
+    </div>`).join('') || '<p class="sub">Nog geen onderdelen — voeg toe uit de pool hieronder.</p>'}
+    <div class="optie-rij" style="margin-top:12px">
+      <select id="poolKeuze">${E.pool.map(o => `<option value="${o.id}">${esc(o.naam)}</option>`).join('')}</select>
+      <button class="btn btn-ghost btn-klein" onclick="voegLesRijToe()" style="white-space:nowrap">+ Voeg toe</button>
+    </div>
+    <div class="btn-rij">
+      <button class="btn btn-primary" onclick="bewaarLes()">Opslaan</button>
+      <button class="btn btn-ghost" onclick="E.les=null;tekenEditor()">Terug</button>
+    </div></div>`;
+}
+function schuifLesRij(i, d){ const r = E.lesRijen; [r[i],r[i+d]] = [r[i+d],r[i]]; tekenEditor(); }
+function weghaalLesRij(i){ E.lesRijen.splice(i,1); tekenEditor(); }
+function voegLesRijToe(){
+  const id = Number($('#poolKeuze').value);
+  const o = E.pool.find(x => x.id === id);
+  E.lesRijen.push({ id:null, lesonderdeel_id:id, lesonderdelen:{ naam:o.naam, inhoudstype:o.inhoudstype, stem_config:o.stem_config } });
+  tekenEditor();
+}
+async function bewaarLes(){
+  const l = E.les;
+  await sb.from('lessen').update({ naam: $('#lesNaam').value, beschrijving: $('#lesBesch').value }).eq('id', l.id);
+  await sb.from('les_onderdelen').delete().eq('les_id', l.id);
+  if (E.lesRijen.length){
+    await sb.from('les_onderdelen').insert(E.lesRijen.map((r,i) => ({ les_id:l.id, lesonderdeel_id:r.lesonderdeel_id, volgorde:i })));
+  }
+  E.les = null;
+  renderEditor($('#app'));
+}
+</script>
+</body>
+</html>
